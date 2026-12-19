@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-machine-manager",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Manage SSH machines from the DSH sidebar, with backups and conflict detection.",
   "private": true,
   "type": "module",

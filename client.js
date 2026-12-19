@@ -15,7 +15,11 @@ window.__ModuleLoader__.load({
       alias: 'Machine name', hostname: 'IP address or hostname', user: 'SSH user', port: 'SSH port',
       identityFile: 'Private key path', proxyJump: 'Jump host', optional: 'Optional',
       aliasHint: 'Shown in the DSH machine menu. Use letters, numbers, underscores, dots or hyphens.',
-      keyHint: 'A path on this computer, such as ~/.ssh/id_ed25519. Key contents are never read.',
+      keyHint: 'Enter a path such as ~/.ssh/id_ed25519, or choose the private key file. Only its path is used.',
+      chooseFile: 'Choose file', chooseKey: 'Choose private key file',
+      pickerUnavailable: 'File selection requires the DSH desktop path bridge. In a browser, enter the full path on the computer running DSH.',
+      pickerFailed: 'Unable to obtain the full file path. Enter the path manually.',
+      pickerHint: 'Choose the private key file, not its .pub public key. On macOS, use ⌘⇧G in the dialog to open ~/.ssh/.',
       portHint: 'Leave empty to use your SSH configuration (normally 22).',
       userHint: 'Leave empty to inherit your SSH defaults.', jumpHint: 'For example bastion or user@bastion:22.',
       hostnameHint: 'Required for a new machine. For an existing machine, leave empty to inherit SSH defaults or use its Host name.',
@@ -48,7 +52,11 @@ window.__ModuleLoader__.load({
       alias: '机器名称', hostname: 'IP 地址或主机名', user: 'SSH 用户', port: 'SSH 端口',
       identityFile: '私钥文件路径', proxyJump: '跳板机', optional: '选填',
       aliasHint: '显示在 DSH 机器菜单中，可使用字母、数字、下划线、点和连字符。',
-      keyHint: '填写本机路径，例如 ~/.ssh/id_ed25519。插件不会读取私钥内容。',
+      keyHint: '输入路径（如 ~/.ssh/id_ed25519），或选择私钥文件。插件只使用文件路径。',
+      chooseFile: '选择文件', chooseKey: '选择私钥文件',
+      pickerUnavailable: '文件选择需要 DSH 桌面端的路径接口。在浏览器中，请手动填写运行 DSH 的机器上的完整路径。',
+      pickerFailed: '无法获取所选文件的完整路径，请手动填写。',
+      pickerHint: '请选择私钥文件，而非 .pub 公钥。macOS 可在文件对话框中按 ⌘⇧G，输入 ~/.ssh/。',
       portHint: '留空时使用 SSH 配置的默认值，通常为 22。', userHint: '留空时沿用 SSH 默认用户。',
       jumpHint: '例如 bastion 或 user@bastion:22。',
       hostnameHint: '新增时必填。编辑已有机器时可留空，沿用 SSH 默认配置或 Host 名称。',
@@ -83,6 +91,7 @@ window.__ModuleLoader__.load({
       '.dsh-mm-alias{display:flex;align-items:center;gap:8px;font-weight:500;overflow-wrap:anywhere}.dsh-mm-address{display:block;font-size:12px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}.dsh-mm-badge{font-size:11px;padding:0 6px;border:1px solid var(--dsw-alias-border-l1);border-radius:4px;font-weight:400}',
       '.dsh-mm-form{padding:20px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;min-width:0}.dsh-mm-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}.dsh-mm-field{display:flex;flex-direction:column;gap:6px;min-width:0}.dsh-mm-wide{grid-column:1/-1}.dsh-mm-label{font-weight:500;display:flex;gap:6px;align-items:baseline}.dsh-mm-optional{font-size:12px;font-weight:400;color:var(--dsw-alias-label-secondary)}',
       '.dsh-mm input{font:inherit;font-size:14px;line-height:22px;height:36px;padding:6px 10px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);min-width:0;width:100%}.dsh-mm input::placeholder{color:var(--dsw-alias-label-secondary)}.dsh-mm input:disabled{opacity:.6}.dsh-mm-search{max-width:280px}',
+      '.dsh-mm-input-row{display:flex;align-items:center;gap:8px;min-width:0}.dsh-mm-input-row>input{flex:1;min-width:0;width:0}.dsh-mm-input-row>button{flex:none}',
       '.dsh-mm-help{font-size:12px;color:var(--dsw-alias-label-secondary)}.dsh-mm-footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:20px}.dsh-mm-file{margin-top:24px;font-size:12px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}.dsh-mm code{font-family:ui-monospace,monospace;font-size:12px;overflow-wrap:anywhere}',
       '.dsh-mm-notice{border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:12px 14px;margin:12px 0;background:var(--dsw-alias-bg-layer-1);overflow-wrap:anywhere}.dsh-mm-error{color:var(--dsw-alias-state-error-primary)}.dsh-mm-success{color:var(--dsw-alias-state-success-primary)}.dsh-mm-empty{padding:32px 16px;text-align:center;border:1px dashed var(--dsw-alias-border-l2);border-radius:12px}.dsh-mm details{margin:12px 0}.dsh-mm summary{cursor:pointer}.dsh-mm ul{padding-left:20px}.dsh-mm-progress{height:3px;margin:12px 0;background:var(--dsw-alias-bg-layer-2);overflow:hidden;border-radius:2px}.dsh-mm-progress:after{content:"";display:block;height:100%;width:35%;background:var(--dsw-alias-brand-primary);animation:dsh-mm-loading 1s ease-in-out infinite alternate}',
       '@keyframes dsh-mm-loading{from{transform:translateX(0)}to{transform:translateX(185%)}}@media(prefers-reduced-motion:reduce){.dsh-mm-progress:after{animation:none;width:100%}}@media(max-width:850px){.dsh-mm-layout{grid-template-columns:1fr}.dsh-mm-list{max-height:280px;overflow:auto}.dsh-mm-fields{grid-template-columns:1fr}}@media(pointer:coarse){.dsh-mm input{font-size:16px}}@media(hover:hover){.dsh-mm button:hover:not(:disabled){background:var(--dsw-alias-bg-layer-2)}}',
@@ -113,12 +122,15 @@ window.__ModuleLoader__.load({
           const [error, setError] = useState(pageState.error);
           const [success, setSuccess] = useState(pageState.success);
           const [invalidField, setInvalidField] = useState(null);
+          const [filePickerError, setFilePickerError] = useState(null);
+          const fileInput = useRef(null);
           const requests = useRef(new Map());
           const inputs = useRef({});
           const alive = useRef(true);
           const dirty = draft && JSON.stringify(draft) !== JSON.stringify(original);
           const current = snapshot?.machines.find(machine => machine.id === selected);
           const readonly = current?.editable === false || snapshot?.writable === false;
+          const canPickFile = typeof window.__DSH_HOST_PATHS__?.pathFor === 'function';
           const conflict = /CONFLICT|SAVE_UNCONFIRMED/.test(error?.code || '');
           useEffect(() => { Object.assign(pageState, { snapshot, selected, draft, original, query, error, success }); }, [snapshot, selected, draft, original, query, error, success]);
           async function call(method, body) {
@@ -141,7 +153,7 @@ window.__ModuleLoader__.load({
             if (pending || !canLeave()) return;
             setSelected(machine?.id || null);
             const form = machine ? fromMachine(machine) : blank();
-            setDraft(form); setOriginal(form); setError(null); setSuccess(null); setInvalidField(null);
+            setDraft(form); setOriginal(form); setError(null); setSuccess(null); setInvalidField(null); setFilePickerError(null);
           }
           async function refresh(ask = true) {
             if (ask && !canLeave()) return;
@@ -223,20 +235,49 @@ window.__ModuleLoader__.load({
               for (const listener of saveListeners) listener();
             }
           }
+          function chooseIdentityFile(event) {
+            const input = event.currentTarget;
+            const file = input.files?.[0];
+            if (!file) return;
+            try {
+              // Electron's preload returns metadata for the user's selected File.
+              // Never read, upload or retain the file's contents, or use fakepath.
+              const path = window.__DSH_HOST_PATHS__?.pathFor(file);
+              if (typeof path !== 'string' || !/^(?:\/|[A-Za-z]:[\\/]|\\\\)/.test(path) || /[\x00-\x1f\x7f]/.test(path)) throw new Error('Invalid host path');
+              setDraft(previous => previous ? { ...previous, identityFile: path } : previous);
+              setFilePickerError(null); setSuccess(null);
+              if (invalidField === 'identityFile') { setInvalidField(null); setError(null); }
+            } catch {
+              setFilePickerError(t('pickerFailed'));
+            } finally {
+              // Reselecting the same file must fire change again.
+              input.value = '';
+            }
+          }
           function field(key, hint, wide, placeholder) {
             const id = 'dsh-mm-' + key;
             const required = key === 'alias' || (key === 'hostname' && !selected);
-            return h('label', { className: 'dsh-mm-field' + (wide ? ' dsh-mm-wide' : ''), key, htmlFor: id },
-              h('span', { className: 'dsh-mm-label' }, t(key), !required && h('span', { className: 'dsh-mm-optional' }, t('optional'))),
-              h('input', {
+            const identity = key === 'identityFile';
+            const input = h('input', {
                 id, name: key, value: draft[key], required, maxLength: key === 'alias' ? 255 : 4096,
                 ref: node => { inputs.current[key] = node; },
                 inputMode: key === 'port' ? 'numeric' : undefined, autoComplete: 'off', spellCheck: false,
                 placeholder: placeholder || t('optionalPlaceholder'), disabled: pending || readonly,
                 'aria-invalid': invalidField === key || undefined,
-                'aria-describedby': [hint ? id + '-hint' : '', invalidField === key ? id + '-error' : ''].filter(Boolean).join(' ') || undefined,
-                onChange: event => { setDraft({ ...draft, [key]: event.target.value }); setSuccess(null); if (invalidField === key) { setInvalidField(null); setError(null); } },
-              }), hint && h('span', { id: id + '-hint', className: 'dsh-mm-help' }, t(hint)),
+                'aria-describedby': [hint ? id + '-hint' : '', invalidField === key ? id + '-error' : '', identity ? id + '-picker-hint' : ''].filter(Boolean).join(' ') || undefined,
+                onChange: event => { setDraft({ ...draft, [key]: event.target.value }); setSuccess(null); if (identity) setFilePickerError(null); if (invalidField === key) { setInvalidField(null); setError(null); } },
+              });
+            return h('div', { className: 'dsh-mm-field' + (wide ? ' dsh-mm-wide' : ''), key },
+              h('label', { className: 'dsh-mm-label', htmlFor: id }, t(key), !required && h('span', { className: 'dsh-mm-optional' }, t('optional'))),
+              identity ? h('div', { className: 'dsh-mm-input-row' }, input,
+                h('button', {
+                  type: 'button', disabled: pending || readonly || !canPickFile,
+                  'aria-label': t('chooseKey'), 'aria-describedby': [id + '-picker-hint', filePickerError ? id + '-picker-error' : ''].filter(Boolean).join(' '),
+                  onClick: () => { setFilePickerError(null); if (fileInput.current) { fileInput.current.value = ''; fileInput.current.click(); } },
+                }, t('chooseFile'))) : input,
+              hint && h('span', { id: id + '-hint', className: 'dsh-mm-help' }, t(hint)),
+              identity && h('span', { id: id + '-picker-hint', className: 'dsh-mm-help' }, t(canPickFile ? 'pickerHint' : 'pickerUnavailable')),
+              identity && filePickerError && h('span', { id: id + '-picker-error', className: 'dsh-mm-help dsh-mm-error', role: 'alert' }, filePickerError),
               invalidField === key && h('span', { id: id + '-error', className: 'dsh-mm-help dsh-mm-error' }, error?.message));
           }
           const machines = snapshot?.machines.filter(machine => [machine.alias, machine.hostname, machine.user].join(' ').toLowerCase().includes(query.toLowerCase())) || [];
@@ -270,6 +311,7 @@ window.__ModuleLoader__.load({
                   machines.length === 0 && h('div', { className: 'dsh-mm-empty' }, h('p', null, t(query ? 'noResults' : 'empty')), !query && h('p', { className: 'dsh-mm-help' }, t(snapshot.writable === false ? 'fileReadonly' : 'emptyHint')))),
                 draft ? h('form', { className: 'dsh-mm-form', onSubmit: save },
                   h('h2', null, t(selected ? 'edit' : 'create')),
+                  h('input', { type: 'file', ref: fileInput, hidden: true, style: { display: 'none' }, tabIndex: -1, 'aria-label': t('chooseKey'), disabled: pending || readonly || !canPickFile, onChange: chooseIdentityFile }),
                   readonly && h('div', { className: 'dsh-mm-notice' }, h('p', null, t('readonlyHint')), current?.reason && h('details', { className: 'dsh-mm-help' }, h('summary', null, t('diagnostics')), current.reason)),
                   h('div', { className: 'dsh-mm-fields' },
                     field('alias', 'aliasHint', true, 'win_gpu'), field('hostname', 'hostnameHint', true, '192.168.50.100'),
