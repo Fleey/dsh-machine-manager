@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Machine manager",
+    "description": "Add and edit SSH machines from the Machine manager entry in the left sidebar. Saves to ~/.ssh/config with backups and conflict detection; DSH automatically discovers the aliases. Complex conditional configuration is protected from editing. No connection or private-key access is performed."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "@local/dsh-machine-manager",
+  "version": "1.0.0",
+  "description": "Manage SSH machines from the DSH sidebar, with backups and conflict detection.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/Fleey/dsh-machine-manager.git" },
+  "homepage": "https://github.com/Fleey/dsh-machine-manager#readme",
+  "bugs": { "url": "https://github.com/Fleey/dsh-machine-manager/issues" },
+  "engines": { "dsh": "^0.3.0-rc.3", "node": ">=22" },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["index.js", "ssh-store.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md", "LICENSE"],
+  "scripts": { "test": "node --test *.test.js", "check": "node --check index.js && node --check ssh-store.js && node --check client.js" },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-sidebar", "@deepseek-ai/dsh-client-ui-layout", "@deepseek-ai/dsh-client-locale"]
+    }
+  }
+}

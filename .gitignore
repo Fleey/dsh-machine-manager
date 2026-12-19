@@ -1,0 +1,12 @@
+node_modules/
+npm-cache/
+.npm-cache/
+.DS_Store
+*.tgz
+*.log
+.env
+.env.*
+!.env.example
+coverage/
+config.dsh-backup-*
+.dsh-machine-manager.lock
