@@ -1,4 +1,4 @@
 - insert:
     - id: local-machine-manager
-      name: '@local/dsh-machine-manager'
+      name: 'dsh-machine-manager'
       config: {}

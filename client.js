@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@local/dsh-machine-manager',
+  id: 'dsh-machine-manager',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

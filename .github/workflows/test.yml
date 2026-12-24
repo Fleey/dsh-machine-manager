@@ -2,7 +2,14 @@ name: Tests
 
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_call:
+    inputs:
+      ref:
+        description: Exact commit to test when called by the release workflow.
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -11,17 +18,23 @@ jobs:
   test:
     name: ${{ matrix.os }} / Node ${{ matrix.node }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
         node: ['22', '24']
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ matrix.node }}
       - name: Check JavaScript syntax
         run: npm run check
       - name: Run isolated storage and API tests
         run: npm test
+      - name: Verify packed plugin and assets
+        run: npm run check:package

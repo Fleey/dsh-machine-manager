@@ -1,10 +1,11 @@
 {
-  "name": "@local/dsh-machine-manager",
+  "name": "dsh-machine-manager",
   "version": "1.1.0",
   "description": "Manage SSH machines from the DSH sidebar, with backups and conflict detection.",
-  "private": true,
   "type": "module",
   "license": "MIT",
+  "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "ssh"],
+  "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" },
   "repository": { "type": "git", "url": "git+https://github.com/Fleey/dsh-machine-manager.git" },
   "homepage": "https://github.com/Fleey/dsh-machine-manager#readme",
   "bugs": { "url": "https://github.com/Fleey/dsh-machine-manager/issues" },
@@ -16,7 +17,12 @@
     "./icon": "./icon.svg"
   },
   "files": ["index.js", "ssh-store.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md", "LICENSE", "screenshots.json", "assets/*.png"],
-  "scripts": { "test": "node --test *.test.js", "check": "node --check index.js && node --check ssh-store.js && node --check client.js" },
+  "scripts": {
+    "test": "node --test *.test.js scripts/*.test.mjs",
+    "check": "node --check index.js && node --check ssh-store.js && node --check client.js && node --check scripts/check-package.mjs && node --check scripts/release-info.mjs",
+    "check:package": "node scripts/check-package.mjs",
+    "prepublishOnly": "npm run check && npm test && npm run check:package"
+  },
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
     "client": {

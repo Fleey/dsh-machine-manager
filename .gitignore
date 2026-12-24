@@ -10,3 +10,4 @@ npm-cache/
 coverage/
 config.dsh-backup-*
 .dsh-machine-manager.lock
+.npmrc

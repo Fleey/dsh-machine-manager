@@ -1,0 +1,95 @@
+name: Publish to npm
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing v<version> tag; leave empty only for a main-branch dry run.
+        type: string
+        required: false
+      dry_run:
+        description: Test and pack without publishing to npm.
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.release.outputs.sha }}
+      version: ${{ steps.release.outputs.version }}
+      dist_tag: ${{ steps.release.outputs.dist_tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Verify version, tag and main-branch ancestry
+        id: release
+        env:
+          RELEASE_TAG: ${{ inputs.tag || (github.event_name == 'push' && github.ref_name) || '' }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: node scripts/release-info.mjs
+
+  test:
+    needs: verify
+    uses: ./.github/workflows/test.yml
+    with:
+      ref: ${{ needs.verify.outputs.sha }}
+
+  publish:
+    if: github.repository == 'Fleey/dsh-machine-manager'
+    needs: [verify, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.verify.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org/
+      - name: Use an OIDC-capable npm version
+        run: npm install --global npm@11.18.0 --ignore-scripts --registry=https://registry.npmjs.org/
+      - name: Pack and verify the exact artifact to publish
+        id: package
+        run: node scripts/check-package.mjs --keep
+      - name: Upload verified package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dsh-machine-manager-${{ needs.verify.outputs.version }}
+          path: ${{ steps.package.outputs.tarball }}
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preview npm publication
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        env:
+          TARBALL: ${{ steps.package.outputs.tarball }}
+          DIST_TAG: ${{ needs.verify.outputs.dist_tag }}
+        run: npm publish "$TARBALL" --dry-run --ignore-scripts --provenance=false --access public --tag "$DIST_TAG" --registry=https://registry.npmjs.org/
+      - name: Publish to npm with trusted publishing
+        if: github.event_name != 'workflow_dispatch' || !inputs.dry_run
+        env:
+          TARBALL: ${{ steps.package.outputs.tarball }}
+          DIST_TAG: ${{ needs.verify.outputs.dist_tag }}
+        run: npm publish "$TARBALL" --ignore-scripts --provenance --access public --tag "$DIST_TAG" --registry=https://registry.npmjs.org/
