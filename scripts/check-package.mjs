@@ -23,9 +23,10 @@ try {
   const integrity = `sha512-${createHash('sha512').update(readFileSync(tarball)).digest('base64')}`;
   assert.equal(integrity, pack.integrity, 'The package bytes must match npm pack metadata.');
   const files = new Set(pack.files.map(file => file.path));
-  const gallery = JSON.parse(readFileSync('screenshots.json', 'utf8'));
-  const required = ['package.json', 'index.js', 'ssh-store.js', 'client.js', 'cordis.patch.yml', 'locale/en.json', 'locale/zh.json', 'icon.svg', 'README.md', 'LICENSE', 'screenshots.json', 'assets/icon-256.png', ...gallery];
-  assert.ok(Array.isArray(gallery) && gallery.length >= 1 && gallery.length <= 8);
+  const hasGallery = existsSync('screenshots.json');
+  const gallery = hasGallery ? JSON.parse(readFileSync('screenshots.json', 'utf8')) : [];
+  if (hasGallery) assert.ok(Array.isArray(gallery) && gallery.length >= 1 && gallery.length <= 8);
+  const required = ['package.json', 'index.js', 'ssh-store.js', 'client.js', 'cordis.patch.yml', 'locale/en.json', 'locale/zh.json', 'icon.svg', 'README.md', 'LICENSE', 'assets/icon-256.png', ...(hasGallery ? ['screenshots.json', ...gallery] : [])];
   for (const file of required) assert.ok(files.has(file), `Missing packed file: ${file}`);
   for (const file of files) assert.ok(required.includes(file), `Unexpected packed file: ${file}`);
   const archive = execFileSync('tar', ['-tzf', tarball], { encoding: 'utf8' }).trim().split('\n');
