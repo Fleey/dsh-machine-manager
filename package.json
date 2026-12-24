@@ -15,7 +15,7 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "ssh-store.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md", "LICENSE"],
+  "files": ["index.js", "ssh-store.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md", "LICENSE", "screenshots.json", "assets/*.png"],
   "scripts": { "test": "node --test *.test.js", "check": "node --check index.js && node --check ssh-store.js && node --check client.js" },
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
