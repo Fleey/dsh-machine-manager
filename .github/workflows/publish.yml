@@ -26,10 +26,14 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
       sha: ${{ steps.release.outputs.sha }}
       version: ${{ steps.release.outputs.version }}
       dist_tag: ${{ steps.release.outputs.dist_tag }}
+      tested: ${{ steps.ci.outputs.tested }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -45,15 +49,26 @@ jobs:
           RELEASE_TAG: ${{ inputs.tag || (github.event_name == 'push' && github.ref_name) || '' }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: node scripts/release-info.mjs
+      - name: Check successful CI for this exact release commit
+        id: ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ steps.release.outputs.sha }}
+        run: node scripts/ci-reuse.mjs
 
   test:
+    if: needs.verify.outputs.tested != 'true'
     needs: verify
     uses: ./.github/workflows/test.yml
     with:
       ref: ${{ needs.verify.outputs.sha }}
 
   publish:
-    if: github.repository == 'Fleey/dsh-machine-manager'
+    if: >-
+      !cancelled() && github.repository == 'Fleey/dsh-machine-manager' &&
+      needs.verify.result == 'success' &&
+      (needs.test.result == 'success' ||
+       (needs.test.result == 'skipped' && needs.verify.outputs.tested == 'true'))
     needs: [verify, test]
     runs-on: ubuntu-latest
     timeout-minutes: 10
