@@ -2,6 +2,7 @@
 
 [![Tests](https://github.com/Fleey/dsh-machine-manager/actions/workflows/test.yml/badge.svg)](https://github.com/Fleey/dsh-machine-manager/actions/workflows/test.yml)
 [![Publish to npm](https://github.com/Fleey/dsh-machine-manager/actions/workflows/publish.yml/badge.svg)](https://github.com/Fleey/dsh-machine-manager/actions/workflows/publish.yml)
+[![npm](https://img.shields.io/npm/v/dsh-machine-manager.svg)](https://www.npmjs.com/package/dsh-machine-manager)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 为 DSH 提供左侧 **机器管理** 入口，查看、新增和修改本机 SSH 机器。适配并核对 DSH `0.3.0-rc.3` 接口，无第三方运行依赖或安装脚本。
@@ -22,7 +23,13 @@
 
 ## 安装
 
-在 DSH **插件 → 添加插件** 中使用 GitHub 安装来源：
+在 DSH **插件 → 添加插件** 中填写 npm 包名：
+
+```text
+dsh-machine-manager
+```
+
+也可以使用 GitHub 安装来源：
 
 ```text
 github:Fleey/dsh-machine-manager
@@ -37,7 +44,7 @@ cd dsh-machine-manager
 
 将此目录交给 DSH 插件管理器安装即可，无需安装依赖或构建。安装后左侧出现 **机器管理**。
 
-本项目是独立的社区插件，与 DeepSeek 官方无隶属关系。目前可通过 GitHub 或本地目录安装，尚未完成首次 npm 发布。npm 包名已准备为 `dsh-machine-manager`；维护者完成下方首次发布与可信发布配置后，也可在插件管理器中填写此包名安装。若刚发布的版本尚未被默认解析到，可指定完整版本，例如 `dsh-machine-manager@1.1.0`，以 registry 实际可用版本为准。
+本项目是独立的社区插件，与 DeepSeek 官方无隶属关系。可通过 [npm](https://www.npmjs.com/package/dsh-machine-manager)、GitHub 或本地目录安装。若刚发布的版本尚未被默认解析到，可指定完整版本，例如 `dsh-machine-manager@1.1.0`，以 registry 实际可用版本为准。
 
 早期本地包名为 `@local/dsh-machine-manager`。从旧本地安装迁移到 npm 安装时，请先停用并移除旧包，再安装新版，避免同一个机器管理入口被重复挂载；SSH 配置与备份不会因移除插件而删除。
 
@@ -122,6 +129,8 @@ GitHub Actions 在 Linux 和 macOS、Node.js 22 和 24 上运行同一组测试�
 正式版本发布到 `latest`；如 `1.2.0-rc.1` 的预发布版本使用 `next`。发布任务使用 Node.js 24、npm 11.18.0 和 npm 官方 OIDC 可信发布，并携带来源证明；只有发布 job 有 `id-token: write` 权限，不需要在 GitHub 存储长期 npm token。包没有依赖，所以工作流不需要 `npm ci` 或构建步骤。
 
 ### 首次发布与账号接入
+
+本仓库已完成 npm 首次发布与下表中的可信发布绑定。下面记录首次接入步骤，供维护者迁移或重新配置时参考。
 
 npm 的可信发布配置要求包已经存在，因此首次发布需要维护者在自己的 npm 账号完成一次登录和发布。使用 Node.js 24 与 npm 11.18.0 或更新兼容版本，在仓库根目录运行：
 
