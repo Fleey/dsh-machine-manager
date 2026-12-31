@@ -43,7 +43,14 @@ try {
   assert.notEqual(packed.private, true);
   assert.equal(packed.publishConfig?.access, 'public');
   assert.equal(packed.publishConfig?.registry, 'https://registry.npmjs.org/');
+  // Each supported DSH minor needs its own prerelease floor while DSH is on 0.x.
+  const ranges = packed.engines.dsh.split(/\s*\|\|\s*/);
+  for (const range of ['^0.3.0-rc.3', '^0.4.0-rc.1']) {
+    assert.ok(ranges.includes(range), `Missing packed DSH compatibility range: ${range}`);
+  }
   assert.equal(packed.dsh?.bundle?.patch, './cordis.patch.yml');
+  assert.equal(packed.dsh?.client?.platform, 'web');
+  assert.equal(packed.exports['./client'], './client.js');
   const patch = readFileSync(join(root, 'cordis.patch.yml'), 'utf8');
   assert.match(patch, /^\s+name: ['"]?dsh-machine-manager['"]?\s*$/m);
   const client = readFileSync(join(root, 'client.js'), 'utf8');

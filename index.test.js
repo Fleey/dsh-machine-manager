@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm, writeFile, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { MachineManager, createHandler, createTool } from './index.js';
+import { MachineManager, apply, createHandler, createTool } from './index.js';
 
 async function fixture(t) {
   const dir = await mkdtemp(join(tmpdir(), 'dsh-machine-api-test-'));
@@ -26,6 +26,26 @@ async function request(manager, { method = 'GET', input, raw, peer = { principal
   await createHandler(manager)(req, res, peer);
   return res;
 }
+
+test('DSH activation registers the authenticated route and host-independent tool and releases both on reload', () => {
+  const routes = new Map();
+  const tools = new Map();
+  const disposers = [];
+  const ctx = {
+    effect: setup => disposers.push(setup()),
+    webServer: { register(route) { routes.set(route.path, route); return () => routes.delete(route.path); } },
+    tools: { register(tool) { tools.set(tool.name, tool); return () => tools.delete(tool.name); } },
+  };
+  apply(ctx);
+  const route = routes.get('/api/local-machine-manager');
+  assert.equal(route.kind, 'exact');
+  assert.equal(route.auth, 'required');
+  assert.equal(typeof route.handler, 'function');
+  assert.equal(tools.get('manage_ssh_machines').host, 'independent');
+  for (const dispose of disposers.reverse()) dispose();
+  assert.equal(routes.size, 0);
+  assert.equal(tools.size, 0);
+});
 
 test('HTTP rejects non-owner, missing custom header and cross-origin requests', async t => {
   const manager = await fixture(t);
